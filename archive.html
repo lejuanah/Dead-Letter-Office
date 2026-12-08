@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Archive | Dead Letter Office</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a href="index.html" class="back">← Back</a>
+
+  <section>
+    <h1>The Archive</h1>
+    <p class="tagline">Everything that was left unsaid.</p>
+
+    <div class="filters">
+      <button class="tool-button" data-filter="all" type="button">All</button>
+      <button class="tool-button" data-filter="letter" type="button">Letters</button>
+      <button class="tool-button" data-filter="drawing" type="button">Drawings</button>
+      <button class="tool-button" data-filter="conversation" type="button">Conversations</button>
+    </div>
+
+    <div id="entries"></div>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script>
+    const entriesDiv = document.getElementById('entries');
+
+    function buildEntry(row) {
+      const entry = document.createElement('article');
+      entry.className = 'entry';
+
+      const to = document.createElement('p');
+      to.className = 'entry-to';
+      to.textContent = 'To: ' + (row.name || row.recipient || 'Whom it may concern');
+      entry.appendChild(to);
+
+      if (row.type === 'letter') {
+        const body = document.createElement('p');
+        body.className = 'entry-body';
+        body.textContent = row.content;
+        entry.appendChild(body);
+      }
+
+      if (row.type === 'drawing') {
+        // Only accept real PNG data, nothing else
+        if (row.image && row.image.startsWith('data:image/png;base64,')) {
+          const img = document.createElement('img');
+          img.src = row.image;
+          img.alt = 'An anonymous drawing';
+          entry.appendChild(img);
+        }
+        if (row.content) {
+          const cap = document.createElement('p');
+          cap.className = 'entry-body';
+          cap.textContent = row.content;
+          entry.appendChild(cap);
+        }
+      }
+
+      if (row.type === 'conversation') {
+        const chat = document.createElement('div');
+        chat.className = 'chat';
+        try {
+          JSON.parse(row.content).forEach(function (m) {
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble ' + (m.side === 'me' ? 'me' : 'them');
+            bubble.textContent = m.text;
+            chat.appendChild(bubble);
+          });
+        } catch (err) {
+          return null;
+        }
+        entry.appendChild(chat);
+      }
+
+      const date = document.createElement('p');
+      date.className = 'entry-date';
+      date.textContent = new Date(row.created_at).toLocaleDateString('en-GB', {
+        day: 'numeric', month: 'long', year: 'numeric'
+      });
+      entry.appendChild(date);
+
+      return entry;
+    }
+
+    async function load(filter) {
+      entriesDiv.textContent = 'Loading...';
+      let query = db.from('submissions')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(50);
+      if (filter !== 'all') query = query.eq('type', filter);
+
+      const { data, error } = await query;
+      entriesDiv.textContent = '';
+
+      if (error) {
+        entriesDiv.textContent = 'Could not load the archive right now.';
+        return;
+      }
+      if (data.length === 0) {
+        entriesDiv.textContent = 'Nothing here yet. Be the first to leave something.';
+        return;
+      }
+      data.forEach(function (row) {
+        const el = buildEntry(row);
+        if (el) entriesDiv.appendChild(el);
+      });
+    }
+
+    document.querySelectorAll('.filters button').forEach(function (btn) {
+      btn.addEventListener('click', function () { load(btn.dataset.filter); });
+    });
+
+    load('all');
+  </script>
+</body>
+</html>

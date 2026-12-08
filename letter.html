@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A letter | Dead Letter Office</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a href="submit.html" class="back">← Back</a>
+
+  <section>
+    <h1>A letter</h1>
+    <p class="tagline">Write it all. No one will know it's you.</p>
+
+    <form id="letter-form">
+      <label for="recipient">Who is this for?</label>
+      <select id="recipient">
+        <option>A person</option>
+        <option>A place</option>
+        <option>My past self</option>
+        <option>My future self</option>
+        <option>Something that no longer exists</option>
+        <option>No one in particular</option>
+      </select>
+
+      <label for="name">Their name or a nickname (optional)</label>
+      <input type="text" id="name" placeholder="Leave blank to stay unnamed">
+
+      <label for="letter">Your letter</label>
+      <textarea id="letter" required placeholder="Dear..."></textarea>
+
+      <button type="submit">Send into the void</button>
+      <p class="thanks" id="thanks"></p>
+    </form>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script>
+    document.getElementById('letter-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const form = this;
+      const ok = await sendToVoid({
+        type: 'letter',
+        recipient: document.getElementById('recipient').value,
+        name: document.getElementById('name').value.trim() || null,
+        content: document.getElementById('letter').value
+      });
+      const thanks = document.getElementById('thanks');
+      thanks.textContent = ok
+        ? 'Received. It will appear once it has been reviewed.'
+        : 'Something went wrong. Please try again.';
+      thanks.style.display = 'block';
+      if (ok) form.reset();
+    });
+  </script>
+</body>
+</html>

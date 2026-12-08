@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A conversation | Dead Letter Office</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a href="submit.html" class="back">← Back</a>
+
+  <section>
+    <h1>A conversation</h1>
+    <p class="tagline">The text thread that never happened.</p>
+
+    <div class="chat" id="chat"></div>
+
+    <div class="tools">
+      <button class="tool-button" id="btn-me" type="button">Me</button>
+      <button class="tool-button" id="btn-them" type="button">Them</button>
+      <span id="speaking">Writing as: Me</span>
+    </div>
+
+    <div class="chat-controls">
+      <input type="text" id="message" placeholder="Type a message...">
+      <button class="tool-button" id="add" type="button">Add</button>
+    </div>
+
+    <form id="chat-form">
+      <button type="submit">Send into the void</button>
+      <p class="thanks" id="thanks"></p>
+    </form>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script>
+    const chat = document.getElementById('chat');
+    const input = document.getElementById('message');
+    const speaking = document.getElementById('speaking');
+    let side = 'me';
+
+    document.getElementById('btn-me').addEventListener('click', function () {
+      side = 'me';
+      speaking.textContent = 'Writing as: Me';
+    });
+    document.getElementById('btn-them').addEventListener('click', function () {
+      side = 'them';
+      speaking.textContent = 'Writing as: Them';
+    });
+
+    function addMessage() {
+      const text = input.value.trim();
+      if (!text) return;
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble ' + side;
+      bubble.textContent = text;
+      chat.appendChild(bubble);
+      input.value = '';
+      input.focus();
+    }
+    document.getElementById('add').addEventListener('click', addMessage);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') addMessage();
+    });
+
+    document.getElementById('chat-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const thanks = document.getElementById('thanks');
+
+      const messages = Array.from(chat.children).map(function (b) {
+        return { side: b.classList.contains('me') ? 'me' : 'them', text: b.textContent };
+      });
+      if (messages.length === 0) {
+        thanks.textContent = 'Add at least one message first.';
+        thanks.style.display = 'block';
+        return;
+      }
+
+      const ok = await sendToVoid({
+        type: 'conversation',
+        content: JSON.stringify(messages)
+      });
+      thanks.textContent = ok
+        ? 'Received. It will appear once it has been reviewed.'
+        : 'Something went wrong. Please try again.';
+      thanks.style.display = 'block';
+      if (ok) chat.innerHTML = '';
+    });
+  </script>
+</body>
+</html>

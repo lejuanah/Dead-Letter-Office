@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin | Dead Letter Office</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <section id="login-view">
+    <h1>Admin</h1>
+    <form id="login-form">
+      <label for="email">Email</label>
+      <input type="text" id="email" autocomplete="username" required>
+      <label for="password">Password</label>
+      <input type="password" id="password" autocomplete="current-password" required>
+      <button type="submit">Log in</button>
+      <p class="thanks" id="login-msg"></p>
+    </form>
+  </section>
+
+  <section id="admin-view" style="display:none">
+    <h1>Moderation</h1>
+    <p class="tagline" id="count"></p>
+
+    <div class="filters">
+      <button class="tool-button" data-filter="pending" type="button">Pending</button>
+      <button class="tool-button" data-filter="approved" type="button">Published</button>
+      <button class="tool-button" data-filter="all" type="button">All</button>
+      <button class="tool-button" id="logout" type="button">Log out</button>
+    </div>
+
+    <div id="entries"></div>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script>
+    // Admin client: this one remembers your login
+    const admin = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { storageKey: 'dlo-admin-session' }
+    });
+
+    const loginView = document.getElementById('login-view');
+    const adminView = document.getElementById('admin-view');
+    const entriesDiv = document.getElementById('entries');
+    const countEl = document.getElementById('count');
+    let currentFilter = 'pending';
+
+    async function showCorrectView() {
+      const { data } = await admin.auth.getSession();
+      if (data.session) {
+        loginView.style.display = 'none';
+        adminView.style.display = 'block';
+        load(currentFilter);
+      } else {
+        loginView.style.display = 'block';
+        adminView.style.display = 'none';
+      }
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const msg = document.getElementById('login-msg');
+      const { error } = await admin.auth.signInWithPassword({
+        email: document.getElementById('email').value.trim(),
+        password: document.getElementById('password').value
+      });
+      if (error) {
+        msg.textContent = 'Could not log in. Check your email and password.';
+        msg.style.display = 'block';
+      } else {
+        this.reset();
+        msg.style.display = 'none';
+        showCorrectView();
+      }
+    });
+
+    document.getElementById('logout').addEventListener('click', async function () {
+      await admin.auth.signOut();
+      showCorrectView();
+    });
+
+    async function setApproved(id, value) {
+      const { data, error } = await admin
+        .from('submissions')
+        .update({ approved: value })
+        .eq('id', id)
+        .select();
+      if (error || !data || data.length === 0) {
+        alert('Could not update this entry. Check your policies in Supabase.');
+        return;
+      }
+      load(currentFilter);
+    }
+
+    async function removeEntry(id) {
+      if (!confirm('Delete this submission permanently?')) return;
+      const { data, error } = await admin
+        .from('submissions')
+        .delete()
+        .eq('id', id)
+        .select();
+      if (error || !data || data.length === 0) {
+        alert('Could not delete this entry. Check your policies in Supabase.');
+        return;
+      }
+      load(currentFilter);
+    }
+
+    function makeButton(label, onClick, extraClass) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tool-button' + (extraClass ? ' ' + extraClass : '');
+      b.textContent = label;
+      b.addEventListener('click', onClick);
+      return b;
+    }
+
+    function buildEntry(row) {
+      const entry = document.createElement('article');
+      entry.className = 'entry';
+
+      const status = document.createElement('p');
+      status.className = 'status';
+      status.textContent = (row.approved ? 'Published' : 'Pending') + ' · ' + row.type;
+      entry.appendChild(status);
+
+      const to = document.createElement('p');
+      to.className = 'entry-to';
+      to.textContent = 'To: ' + (row.name || row.recipient || 'Whom it may concern');
+      entry.appendChild(to);
+
+      if (row.type === 'letter') {
+        const body = document.createElement('p');
+        body.className = 'entry-body';
+        body.textContent = row.content;
+        entry.appendChild(body);
+      }
+
+      if (row.type === 'drawing') {
+        if (row.image && row.image.startsWith('data:image/png;base64,')) {
+          const img = document.createElement('img');
+          img.src = row.image;
+          img.alt = 'An anonymous drawing';
+          entry.appendChild(img);
+        }
+        if (row.content) {
+          const cap = document.createElement('p');
+          cap.className = 'entry-body';
+          cap.textContent = row.content;
+          entry.appendChild(cap);
+        }
+      }
+
+      if (row.type === 'conversation') {
+        const chat = document.createElement('div');
+        chat.className = 'chat';
+        try {
+          JSON.parse(row.content).forEach(function (m) {
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble ' + (m.side === 'me' ? 'me' : 'them');
+            bubble.textContent = m.text;
+            chat.appendChild(bubble);
+          });
+        } catch (err) {
+          const bad = document.createElement('p');
+          bad.textContent = '(This conversation could not be read.)';
+          entry.appendChild(bad);
+        }
+        entry.appendChild(chat);
+      }
+
+      const date = document.createElement('p');
+      date.className = 'entry-date';
+      date.textContent = new Date(row.created_at).toLocaleString('en-GB');
+      entry.appendChild(date);
+
+      const actions = document.createElement('div');
+      actions.className = 'admin-actions';
+      if (row.approved) {
+        actions.appendChild(makeButton('Unpublish', function () { setApproved(row.id, false); }));
+      } else {
+        actions.appendChild(makeButton('Approve', function () { setApproved(row.id, true); }));
+      }
+      actions.appendChild(makeButton('Delete', function () { removeEntry(row.id); }, 'danger'));
+      entry.appendChild(actions);
+
+      return entry;
+    }
+
+    async function load(filter) {
+      currentFilter = filter;
+      entriesDiv.textContent = 'Loading...';
+
+      let query = admin
+        .from('submissions')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(100);
+      if (filter === 'pending') query = query.eq('approved', false);
+      if (filter === 'approved') query = query.eq('approved', true);
+
+      const { data, error } = await query;
+      entriesDiv.textContent = '';
+
+      if (error) {
+        entriesDiv.textContent = 'Could not load submissions. Try logging in again.';
+        countEl.textContent = '';
+        return;
+      }
+
+      const label = filter === 'pending' ? 'pending' : filter === 'approved' ? 'published' : 'in total';
+      countEl.textContent = data.length + ' ' + label;
+
+      if (data.length === 0) {
+        entriesDiv.textContent = 'Nothing here.';
+        return;
+      }
+      data.forEach(function (row) {
+        entriesDiv.appendChild(buildEntry(row));
+      });
+    }
+
+    document.querySelectorAll('.filters [data-filter]').forEach(function (btn) {
+      btn.addEventListener('click', function () { load(btn.dataset.filter); });
+    });
+
+    showCorrectView();
+  </script>
+</body>
+</html>

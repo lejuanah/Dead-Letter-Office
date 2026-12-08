@@ -1,0 +1,586 @@
+body {
+  background: #f4ecd8;
+  color: #3b2f2f;
+  font-family: Georgia, serif;
+  margin: 0;
+  line-height: 1.6;
+}
+
+section, header, footer {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+  text-align: center;
+}
+
+.hero {
+  padding-top: 6rem;
+}
+
+.small-caps {
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: 0.8rem;
+  opacity: 0.6;
+}
+
+h1 { font-size: 3.5rem; margin: 0.5rem 0; }
+.tagline { font-style: italic; font-size: 1.3rem; }
+
+.button {
+  display: inline-block;
+  margin-top: 1.5rem;
+  padding: 0.9rem 2rem;
+  background: #3b2f2f;
+  color: #f4ecd8;
+  text-decoration: none;
+  border-radius: 4px;
+  letter-spacing: 0.05em;
+  transition: transform 0.2s, background 0.2s;
+}
+.button:hover {
+  background: #7a3b2e;
+  transform: translateY(-2px);
+}
+
+.cards {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.card {
+  flex: 1 1 200px;
+  padding: 1.5rem;
+  border: 1px solid #3b2f2f;
+  background: #fbf6e9;
+}
+
+blockquote {
+  font-style: italic;
+  margin: 1.5rem auto;
+  max-width: 500px;
+  border-left: 3px solid #7a3b2e;
+  padding-left: 1rem;
+  text-align: left;
+}
+
+footer { opacity: 0.6; font-size: 0.9rem; }
+/* Clickable cards */
+a.card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.2s, background 0.2s;
+}
+a.card:hover {
+  transform: translateY(-4px);
+  background: #fff;
+}
+
+/* Back link */
+.back {
+  display: inline-block;
+  margin: 1.5rem;
+  color: #3b2f2f;
+  text-decoration: none;
+  opacity: 0.7;
+}
+.back:hover { opacity: 1; }
+
+/* Forms */
+form label {
+  display: block;
+  text-align: left;
+  margin: 1.2rem 0 0.4rem;
+  font-weight: bold;
+}
+form input[type="text"], form select, form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.8rem;
+  font-family: Georgia, serif;
+  font-size: 1rem;
+  background: #fbf6e9;
+  border: 1px solid #3b2f2f;
+  border-radius: 4px;
+}
+form textarea { min-height: 300px; resize: vertical; }
+form button, .tool-button {
+  margin-top: 1.5rem;
+  padding: 0.9rem 2rem;
+  background: #3b2f2f;
+  color: #f4ecd8;
+  border: none;
+  border-radius: 4px;
+  font-family: Georgia, serif;
+  font-size: 1rem;
+  cursor: pointer;
+}
+form button:hover, .tool-button:hover { background: #7a3b2e; }
+.thanks { display: none; margin-top: 1.5rem; font-style: italic; }
+
+/* Drawing */
+canvas {
+  width: 100%;
+  max-width: 600px;
+  border: 1px solid #3b2f2f;
+  background: #fbf6e9;
+  touch-action: none;
+  cursor: crosshair;
+}
+.tools {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+}
+
+/* Conversation */
+.chat {
+  min-height: 250px;
+  padding: 1rem;
+  border: 1px solid #3b2f2f;
+  background: #fbf6e9;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  text-align: left;
+}
+.bubble {
+  max-width: 75%;
+  padding: 0.6rem 1rem;
+  border-radius: 18px;
+  white-space: pre-wrap;
+}
+.bubble.me { align-self: flex-end; background: #3b2f2f; color: #f4ecd8; }
+.bubble.them { align-self: flex-start; background: #e4d8bd; }
+.chat-controls { display: flex; gap: 0.5rem; margin-top: 1rem; }
+.chat-controls input { flex: 1; }
+.chat-controls button { margin-top: 0; }
+/* Archive */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Special+Elite&display=swap');
+
+/* ---------- Colours & fonts: change these to restyle everything ---------- */
+:root {
+  --paper: #f4ecd8;
+  --paper-light: #fbf6e9;
+  --paper-dark: #e4d8bd;
+  --ink: #3b2f2f;
+  --ink-soft: #6b5a52;
+  --accent: #7a3b2e;
+  --red: #b5453a;
+  --blue: #2d4a7a;
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --type: 'Special Elite', 'Courier New', monospace;
+}
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding-top: 8px;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  line-height: 1.6;
+  background-color: var(--paper);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.07'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at top, #faf3e0 0%, var(--paper) 55%, #e9dcbc 100%);
+  background-attachment: fixed;
+}
+
+/* Airmail stripe along the top */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 8px;
+  z-index: 10;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--red) 0 16px,
+    var(--paper-light) 16px 26px,
+    var(--blue) 26px 42px,
+    var(--paper-light) 42px 52px
+  );
+}
+
+::selection { background: var(--accent); color: var(--paper-light); }
+
+section, header, footer {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+  text-align: center;
+}
+
+h1, h2, h3 {
+  font-family: var(--serif);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+}
+h1 { font-size: clamp(2.6rem, 8vw, 4.2rem); margin: 0.4rem 0; }
+h2 { font-size: clamp(1.8rem, 5vw, 2.4rem); margin: 0 0 1.5rem; }
+h3 { font-size: 1.5rem; margin: 0.3rem 0; }
+
+.tagline { font-style: italic; font-size: 1.5rem; margin: 0.5rem 0 1rem; }
+
+.small-caps {
+  font-family: var(--type);
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+
+/* ---------- Gentle entrance animation ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: none; }
+  }
+  section, header { animation: rise 0.8s ease both; }
+  section:nth-of-type(2) { animation-delay: 0.1s; }
+  section:nth-of-type(3) { animation-delay: 0.2s; }
+}
+
+/* ---------- Hero & postmark ---------- */
+.hero { padding-top: 5rem; }
+
+.postmark {
+  width: 130px;
+  height: 130px;
+  margin: 0 auto 1.5rem;
+  border: 3px double var(--red);
+  border-radius: 50%;
+  color: var(--red);
+  opacity: 0.8;
+  transform: rotate(-10deg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--type);
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  line-height: 1.5;
+  mix-blend-mode: multiply;
+}
+.postmark strong { font-size: 0.95rem; letter-spacing: 0.1em; }
+.postmark .pm-line { width: 70%; border-top: 1px solid var(--red); margin: 0.2rem 0; }
+
+/* ---------- Buttons ---------- */
+.button {
+  display: inline-block;
+  margin-top: 1.5rem;
+  padding: 0.9rem 2rem;
+  background: var(--ink);
+  color: var(--paper-light);
+  font-family: var(--type);
+  font-size: 0.9rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-radius: 2px;
+  box-shadow: 4px 4px 0 var(--accent);
+  transition: transform 0.15s, box-shadow 0.15s, background 0.2s;
+}
+.button:hover {
+  background: var(--accent);
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.button.secondary {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  box-shadow: none;
+  margin-left: 0.5rem;
+}
+.button.secondary:hover { background: var(--ink); color: var(--paper-light); transform: none; }
+
+/* ---------- Stamp-style cards ---------- */
+.cards {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.card {
+  flex: 1 1 200px;
+  padding: 2rem 1.2rem;
+  background: var(--paper-light);
+  border: 1px solid var(--ink);
+  outline: 2px dashed var(--ink-soft);
+  outline-offset: -9px;
+  box-shadow: 3px 3px 0 rgba(59, 47, 47, 0.15);
+}
+.card p { margin: 0.3rem 0 0; font-style: italic; color: var(--ink-soft); }
+
+a.card {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+}
+a.card:hover {
+  transform: translateY(-5px) rotate(-0.6deg);
+  background: #fff;
+  box-shadow: 6px 8px 0 rgba(59, 47, 47, 0.2);
+}
+
+/* Icons without touching the HTML */
+.card h3::before {
+  display: block;
+  font-size: 2rem;
+  color: var(--accent);
+  margin-bottom: 0.2rem;
+}
+.cards .card:nth-child(1) h3::before { content: '✉'; }
+.cards .card:nth-child(2) h3::before { content: '✎'; }
+.cards .card:nth-child(3) h3::before { content: '✆'; }
+
+/* ---------- Torn-note quotes ---------- */
+blockquote {
+  font-family: var(--type);
+  font-size: 1rem;
+  line-height: 1.7;
+  max-width: 520px;
+  margin: 1.8rem auto;
+  padding: 1.2rem 1.5rem;
+  background: var(--paper-light);
+  border-left: 4px solid var(--red);
+  box-shadow: 2px 3px 8px rgba(59, 47, 47, 0.15);
+  text-align: left;
+  transform: rotate(-0.6deg);
+}
+blockquote:nth-of-type(even) { transform: rotate(0.7deg); }
+
+/* ---------- Footer ---------- */
+footer {
+  font-family: var(--type);
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  border-top: 1px dashed var(--ink-soft);
+  margin-top: 2rem;
+}
+
+/* ---------- Back link ---------- */
+.back {
+  display: inline-block;
+  margin: 1.5rem;
+  font-family: var(--type);
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  color: var(--ink);
+  text-decoration: none;
+  opacity: 0.7;
+}
+.back:hover { opacity: 1; }
+
+/* ---------- Forms ---------- */
+form label {
+  display: block;
+  text-align: left;
+  margin: 1.4rem 0 0.4rem;
+  font-family: var(--type);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+form input[type="text"],
+form input[type="password"],
+form select,
+form textarea {
+  width: 100%;
+  padding: 0.8rem;
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  color: var(--ink);
+  background: var(--paper-light);
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+}
+/* The letter box looks like lined paper */
+form textarea {
+  min-height: 340px;
+  resize: vertical;
+  font-family: var(--type);
+  font-size: 1rem;
+  line-height: 32px;
+  background-color: var(--paper-light);
+  background-image: repeating-linear-gradient(
+    transparent 0 31px,
+    rgba(45, 74, 122, 0.2) 31px 32px
+  );
+  background-attachment: local;
+}
+
+form button, .tool-button {
+  margin-top: 1.5rem;
+  padding: 0.8rem 1.8rem;
+  background: var(--ink);
+  color: var(--paper-light);
+  font-family: var(--type);
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: none;
+  border-radius: 2px;
+  box-shadow: 3px 3px 0 var(--accent);
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s, background 0.2s;
+}
+form button:hover, .tool-button:hover {
+  background: var(--accent);
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+form button:active, .tool-button:active { transform: translate(2px, 2px); box-shadow: none; }
+
+.thanks {
+  display: none;
+  margin-top: 1.5rem;
+  font-style: italic;
+  color: var(--accent);
+}
+
+/* ---------- Drawing ---------- */
+canvas {
+  width: 100%;
+  max-width: 600px;
+  background: var(--paper-light);
+  border: 1px solid var(--ink);
+  box-shadow: 4px 4px 0 rgba(59, 47, 47, 0.2);
+  touch-action: none;
+  cursor: crosshair;
+}
+.tools {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 1.2rem 0;
+  font-family: var(--type);
+  font-size: 0.85rem;
+}
+.tools .tool-button { margin-top: 0; }
+
+/* ---------- Conversation ---------- */
+.chat {
+  min-height: 250px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  text-align: left;
+  background: var(--paper-light);
+  border: 1px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 4px 4px 0 rgba(59, 47, 47, 0.2);
+}
+.bubble {
+  max-width: 75%;
+  padding: 0.6rem 1rem;
+  border-radius: 18px;
+  white-space: pre-wrap;
+  font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+.bubble.me   { align-self: flex-end;   background: var(--ink);        color: var(--paper-light); border-bottom-right-radius: 4px; }
+.bubble.them { align-self: flex-start; background: var(--paper-dark); border-bottom-left-radius: 4px; }
+.chat-controls { display: flex; gap: 0.5rem; margin-top: 1rem; }
+.chat-controls input { flex: 1; }
+.chat-controls button { margin-top: 0; }
+
+/* ---------- Archive & entries (look like letters) ---------- */
+.filters {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+}
+.filters .tool-button { margin-top: 0; padding: 0.5rem 1.2rem; }
+
+.entry {
+  position: relative;
+  padding: 1.8rem 1.8rem 1.4rem;
+  margin: 2rem 0;
+  text-align: left;
+  background: var(--paper-light);
+  border: 1px solid var(--paper-dark);
+  box-shadow: 2px 4px 12px rgba(59, 47, 47, 0.18);
+}
+#entries .entry:nth-child(odd)  { transform: rotate(-0.4deg); }
+#entries .entry:nth-child(even) { transform: rotate(0.4deg); }
+
+/* A little stamp in the corner */
+.entry::after {
+  content: '✉';
+  position: absolute;
+  top: 0.8rem;
+  right: 1rem;
+  font-size: 1.4rem;
+  color: var(--accent);
+  opacity: 0.45;
+}
+.entry-to {
+  margin: 0 0 1rem;
+  font-family: var(--type);
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.entry-body {
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: var(--type);
+  font-size: 1rem;
+  line-height: 1.8;
+}
+.entry img {
+  display: block;
+  max-width: 100%;
+  margin: 0 auto 1rem;
+  border: 1px solid var(--ink);
+}
+.entry-date {
+  margin: 1.2rem 0 0;
+  font-family: var(--type);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+}
+
+/* ---------- Admin ---------- */
+.status {
+  margin: 0 0 0.6rem;
+  font-family: var(--type);
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.admin-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+.admin-actions .tool-button { margin-top: 0; padding: 0.5rem 1.2rem; }
+.tool-button.danger { background: var(--red); box-shadow: 3px 3px 0 var(--ink); }
+.tool-button.danger:hover { background: #8f2f26; }

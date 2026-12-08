@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A drawing | Dead Letter Office</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a href="submit.html" class="back">← Back</a>
+
+  <section>
+    <h1>A drawing</h1>
+    <p class="tagline">For when words aren't enough.</p>
+
+    <canvas id="canvas" width="600" height="400"></canvas>
+
+    <div class="tools">
+      <label>Colour <input type="color" id="color" value="#3b2f2f"></label>
+      <label>Size <input type="range" id="size" min="1" max="30" value="4"></label>
+      <button class="tool-button" id="eraser" type="button">Eraser</button>
+      <button class="tool-button" id="clear" type="button">Clear</button>
+    </div>
+
+    <form id="draw-form">
+      <label for="caption">A few words to go with it (optional)</label>
+      <input type="text" id="caption">
+      <button type="submit">Send into the void</button>
+      <p class="thanks" id="thanks"></p>
+    </form>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const colorInput = document.getElementById('color');
+    const sizeInput = document.getElementById('size');
+    const PAPER = '#fbf6e9';
+    let drawing = false;
+    let erasing = false;
+
+    function clearCanvas() {
+      ctx.fillStyle = PAPER;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    clearCanvas();
+
+    function getPos(e) {
+      const r = canvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - r.left) * canvas.width / r.width,
+        y: (e.clientY - r.top) * canvas.height / r.height
+      };
+    }
+
+    function stroke(p) {
+      ctx.lineWidth = sizeInput.value;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = erasing ? PAPER : colorInput.value;
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    }
+
+    canvas.addEventListener('pointerdown', function (e) {
+      drawing = true;
+      const p = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      stroke(p);
+    });
+    canvas.addEventListener('pointermove', function (e) {
+      if (drawing) stroke(getPos(e));
+    });
+    window.addEventListener('pointerup', function () { drawing = false; });
+
+    colorInput.addEventListener('input', function () { erasing = false; });
+    document.getElementById('eraser').addEventListener('click', function () { erasing = true; });
+    document.getElementById('clear').addEventListener('click', clearCanvas);
+
+    document.getElementById('draw-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const form = this;
+      const thanks = document.getElementById('thanks');
+
+      // Don't send a blank canvas
+      const blank = document.createElement('canvas');
+      blank.width = canvas.width;
+      blank.height = canvas.height;
+      const bctx = blank.getContext('2d');
+      bctx.fillStyle = PAPER;
+      bctx.fillRect(0, 0, blank.width, blank.height);
+      if (canvas.toDataURL() === blank.toDataURL()) {
+        thanks.textContent = 'Draw something first.';
+        thanks.style.display = 'block';
+        return;
+      }
+
+      const ok = await sendToVoid({
+        type: 'drawing',
+        content: document.getElementById('caption').value.trim() || null,
+        image: canvas.toDataURL('image/png')
+      });
+      thanks.textContent = ok
+        ? 'Received. It will appear once it has been reviewed.'
+        : 'Something went wrong. Please try again.';
+      thanks.style.display = 'block';
+      if (ok) {
+        clearCanvas();
+        form.reset();
+      }
+    });
+  </script>
+</body>
+</html>
